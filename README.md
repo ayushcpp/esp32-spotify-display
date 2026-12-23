@@ -2,7 +2,6 @@
 
 A small screen that shows the song playing in Spotify on your Linux laptop:
 album cover, title, artist, timeline, and music bars that move with the sound.
-Optional buttons let you skip and pause songs.
 
 The laptop reads the song from Spotify and sends it to the ESP32 over the USB
 cable. No Wi-Fi and no Spotify account setup are needed.
@@ -14,7 +13,6 @@ Hardware:
 - ESP32 development board (30-pin DOIT DevKit V1)
 - 1.8 inch TFT screen, 128x160, ST7735
 - USB data cable
-- Optional: 0.96 inch OLED (SSD1306, I2C), 3 push buttons, IR obstacle sensor, active buzzer
 
 Software, on a Linux laptop:
 
@@ -24,8 +22,6 @@ Software, on a Linux laptop:
 - The Spotify desktop app
 
 ## Wiring
-
-TFT screen (required):
 
 | Screen pin | ESP32 pin |
 |---|---|
@@ -37,21 +33,6 @@ TFT screen (required):
 | CS | D5 |
 | A0 / DC | D2 |
 | RESET | D4 |
-
-Optional parts. Anything you leave out is simply ignored.
-
-| Part | ESP32 pin |
-|---|---|
-| OLED SDA | D21 |
-| OLED SCL | D22 |
-| Previous button | D32 and GND |
-| Play / pause button | D33 and GND |
-| Next button | D25 and GND |
-| IR sensor OUT | D27 |
-| Buzzer + | D26 |
-
-With the IR sensor, a quick wave of the hand is play / pause, and holding the
-hand there skips to the next song.
 
 ## Run it
 
@@ -104,3 +85,7 @@ uv run now-playing --help
 | `platformio.ini` | Board and library settings |
 
 To run the laptop program's tests: `cd laptop && uv run pytest`.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
