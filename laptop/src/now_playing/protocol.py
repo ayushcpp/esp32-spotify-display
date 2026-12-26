@@ -17,7 +17,7 @@ BACKGROUND_COMMAND = "B"
 COVER_COMMAND = "C"
 IDLE_COMMAND = "I"
 READY_LINE = "READY"
-# The board reports a button press or hand wave as "KEY <command>".
+# The board reports a button press as "KEY <command>".
 COMMAND_PREFIX = "KEY "
 PLAYER_COMMANDS = frozenset({"play-pause", "next", "previous"})
 UNKNOWN_CHARACTER = "?"

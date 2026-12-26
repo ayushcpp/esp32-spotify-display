@@ -46,6 +46,12 @@ const uint8_t LEVELS_FIELD_COUNT = 2;
 const uint8_t IMAGE_FIELD_COUNT = 3;
 const uint32_t IMAGE_TIMEOUT_MS = 1500;
 const char *const PLAYING_STATUS = "Playing";
+const char *const PAUSED_STATUS = "Paused";
+// Spotify reports a pause about 0.3 s late, so the laptop's first status after
+// a press can still carry the old state, and the next one comes a second
+// later. The state guessed on the board is kept this long unless the laptop
+// agrees with it sooner.
+const uint32_t GUESSED_STATUS_HOLD_MS = 1500;
 const char *const SHUFFLE_ON = "1";
 const char *const REPEAT_TRACK = "Track";
 const char *const REPEAT_PLAYLIST = "Playlist";
@@ -178,6 +184,8 @@ Screen currentScreen = Screen::Message;
 bool areEyesClosed = false;
 const char *currentMessage = "";
 Track currentTrack;
+bool isStatusGuessed = false;
+uint32_t statusGuessedMs = 0;
 
 // The cover is kept so it can be redrawn over the bars on every frame.
 uint16_t coverPixels[COVER_SIZE * COVER_SIZE];
@@ -573,6 +581,34 @@ void showTrack(const Track &track) {
   render();
 }
 
+// Flips the play button the moment it is pressed instead of when the laptop
+// confirms it. If the player did not follow, the laptop's status puts it back.
+void showPlayPausePressed() {
+  if (currentScreen != Screen::Track) {
+    return;
+  }
+  const bool wasPlaying = currentTrack.status == PLAYING_STATUS;
+  currentTrack.status = wasPlaying ? PAUSED_STATUS : PLAYING_STATUS;
+  isStatusGuessed = true;
+  statusGuessedMs = millis();
+  render();
+  oledShowProgress(!wasPlaying, currentTrack.positionSeconds, currentTrack.lengthSeconds);
+}
+
+// Returns the status to show: the laptop's, unless a fresh guess disagrees.
+String statusToShow(const String &reported) {
+  if (!isStatusGuessed) {
+    return reported;
+  }
+  const bool isConfirmed = reported == currentTrack.status;
+  const bool isExpired = millis() - statusGuessedMs >= GUESSED_STATUS_HOLD_MS;
+  if (isConfirmed || isExpired) {
+    isStatusGuessed = false;
+    return reported;
+  }
+  return currentTrack.status;
+}
+
 // ---- Receiving ------------------------------------------------------------
 
 // Splits a line into at most maxFields parts. The last part keeps any
@@ -612,7 +648,7 @@ void handleStatusLine(const String &line) {
   }
 
   Track track;
-  track.status = fields[1];
+  track.status = statusToShow(fields[1]);
   track.positionSeconds = static_cast<uint32_t>(fields[2].toInt());
   track.lengthSeconds = static_cast<uint32_t>(fields[3].toInt());
   track.isShuffleOn = fields[4] == SHUFFLE_ON;
@@ -902,6 +938,8 @@ void loop() {
   }
 
   abandonStalledImage();
-  controlsUpdate();
+  if (controlsUpdate() == ControlCommand::PlayPause) {
+    showPlayPausePressed();
+  }
   updateBlink();
 }
