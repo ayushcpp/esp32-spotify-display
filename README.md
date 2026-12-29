@@ -1,4 +1,4 @@
-# ESP32 Spotify Display
+# Spotify Charm
 
 A small screen that shows the song playing in Spotify on your Linux laptop:
 album cover, title, artist, timeline, and music bars that move with the sound.
@@ -71,8 +71,8 @@ the ESP32 pin, the other to GND.
 1. Get the code:
 
    ```
-   git clone https://github.com/ayushcpp/esp32-spotify-display.git
-   cd esp32-spotify-display
+   git clone https://github.com/ayushcpp/Spotify-Charm.git
+   cd Spotify-Charm
    ```
 
 2. Plug in the ESP32 and upload its program:
